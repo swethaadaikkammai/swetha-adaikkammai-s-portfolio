@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, Children } from "react";
 import {
-  Linkedin, ExternalLink, Github, ArrowLeft, ArrowRight, MapPin, Mail, Star,
-  ChevronRight, BookOpen, Code2, Heart, Award, Zap, Gamepad2, GraduationCap,
+  Linkedin, ExternalLink, Github, ArrowLeft, ArrowRight, MapPin, Mail,
+  BookOpen, Code2, Heart, Award, Zap, GraduationCap,
   Briefcase, Layers, Instagram, Phone, FileDown, Contrast,
 } from "lucide-react";
 import myPhoto from "./assets/me2.png";
@@ -31,7 +31,7 @@ interface Pal {
   border: string; folder: string[];
 }
 const PASTEL: Pal = {
-  page: "#15130f",
+  page: "#FFFFFF",
   card: "#FFFFFF",
   cardFg: "#332C22",
   muted: "#9C9182",
@@ -42,6 +42,8 @@ const PASTEL: Pal = {
   border: "rgba(51,44,34,0.09)",
   folder: ["#F0DDA6", "#BFDCC3", "#AFCFE0", "#EFC4C4", "#D2C2E3", "#E3D0B4", "#B7E0D1"],
 };
+const CREAM = "#FBF7EF";
+const NAV_H = 56; // fixed nav height in px
 
 // ─── Data ───────────────────────────────────────────────────────────────────
 const about = {
@@ -108,9 +110,7 @@ const EXTRAS = [
 ];
 
 // `image` is optional — import a real photo/scan of the award or certificate
-// and pass it here (e.g. `image: starPupilPhoto` after `import starPupilPhoto
-// from "./assets/star-pupil.jpg"`). Leave it unset/null to keep the numbered
-// placeholder tile.
+// and pass it here. Leave it unset/null to keep the numbered placeholder tile.
 const ACHIEVEMENTS = [
   { id: 1, num: "01", tag: "Award", title: "Star Pupil of the Batch", org: "Christ School, ICSE", description: "Awarded for outstanding academic and extracurricular performance across the graduating batch.", link: null as string | null, image: starpupilaward as string | null },
   { id: 2, num: "02", tag: "Certificate", title: "Merit Scholarship Holder", org: "Vellore Institute of Technology", description: "Awarded for consistently maintaining a top 6 CGPA (9.42) ranking in my batch through every semester to date.", link: "https://drive.google.com/file/d/1GBknM4d2qpZbCHBVaQjMAxzzUrmcNCPb/view?usp=sharing", image: vitMeritScholarship as string | null },
@@ -124,22 +124,11 @@ const ACHIEVEMENTS = [
   { id: 10, num: "10", tag: "Certificate", title: "AI for Product Management", org: "Google Cloud", description: "Completed a comprehensive course on AI and its use in product management.", link: "https://drive.google.com/file/d/1rI7sdZjCRcLwCnkXYw33Hk9NqSKehaw4/view?usp=sharing", image: aipendo as string | null },
 ];
 
-
-
-const PLAYGROUND = [
-  { id: 1, title: "Momentum — Daily Progress Tracker", category: "Productivity", description: "A gamified daily logging app for building habits — write journal entries, attach progress photos, run dedicated focus timers, and keep your streak alive. Turns consistency into a game.", link: "https://github.com" },
-  { id: 2, title: "Quote of the Day Generator", category: "Creative Coding", description: "Fetches and displays a fresh quote daily with a generative gradient background, unique to the date. No two days look the same.", link: "https://github.com" },
-  { id: 3, title: "Color Palette Extractor", category: "Creative Coding", description: "Upload an image, extract its dominant color palette using k-means clustering in-browser, and export as CSS variables or a Tailwind config.", link: "https://swethaadaikkammai.github.io/palatte-web/" },
-  { id: 4, title: "Pixel Art Generator", category: "Creative Coding", description: "Converts images into pixel art grids in the browser. A fun experiment in Canvas APIs.", link: "https://github.com" },
-];
-
-// Shared page-width container so every section, the nav pill, and every
-// card line up on exactly the same edges.
-const CONTAINER = "max-w-7xl mx-auto px-5 lg:px-10";
+// Shared content width. Sections are full-bleed; their content sits in this
+// container so every section and the nav line up on the same edges.
+const CONTAINER = "w-full max-w-[1600px] mx-auto px-6 lg:px-14";
 
 // ─── Motion system ──────────────────────────────────────────────────────────
-// One centralized config + a handful of primitives, reused everywhere instead
-// of one-off transitions scattered across every section.
 const MOTION = {
   ease: "cubic-bezier(0.22, 1, 0.36, 1)",
   fast: "180ms",
@@ -182,8 +171,6 @@ function useInView<T extends HTMLElement>(rootMargin = "0px 0px -10% 0px") {
   return { ref, inView };
 }
 
-// Reveals children once, when scrolled into view: opacity + translateY (+ a
-// touch of blur). `delay` is used to stagger a group of these.
 function Reveal({
   children, delay = 0, y = 26, className = "", style = {},
 }: {
@@ -212,8 +199,7 @@ function Reveal({
   );
 }
 
-// Wraps a list of children, staggering each one's Reveal delay — used so
-// rows / cards feel manually placed rather than appearing all at once.
+// Kept for reuse; currently not used by any section.
 function StaggerReveal({
   children, stagger = 90, y = 24, startDelay = 0, className = "",
 }: {
@@ -229,8 +215,6 @@ function StaggerReveal({
   );
 }
 
-// Normalized cursor position (-0.5..0.5) within a container element — the
-// basis for every subtle parallax / tilt interaction on the site.
 function useContainerPointer<T extends HTMLElement>(disabled = false) {
   const ref = useRef<T | null>(null);
   const [pos, setPos] = useState({ x: 0, y: 0 });
@@ -257,7 +241,6 @@ function useContainerPointer<T extends HTMLElement>(disabled = false) {
   return { ref, pos };
 }
 
-// Thin top-of-page scroll progress, 0 → 1.
 function useScrollProgress() {
   const [progress, setProgress] = useState(0);
   useEffect(() => {
@@ -277,8 +260,6 @@ function useScrollProgress() {
   return progress;
 }
 
-// Whether the page has scrolled past a threshold — drives the nav's
-// compress-on-scroll behaviour.
 function useScrolled(threshold = 28) {
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
@@ -290,8 +271,6 @@ function useScrolled(threshold = 28) {
   return scrolled;
 }
 
-// Which section is currently centred in the viewport — drives the sliding
-// active pill in the nav.
 function useActiveSection(ids: string[]) {
   const [active, setActive] = useState(ids[0] ?? "");
   const key = ids.join("|");
@@ -309,7 +288,6 @@ function useActiveSection(ids: string[]) {
   return active;
 }
 
-// Thin accent progress bar fixed to the top of the viewport.
 function ScrollProgressBar({ p, progress }: { p: Pal; progress: number }) {
   return (
     <div className="fixed top-0 left-0 right-0 z-[60] h-[3px] pointer-events-none">
@@ -326,8 +304,6 @@ function ScrollProgressBar({ p, progress }: { p: Pal; progress: number }) {
   );
 }
 
-// Shared tactile CTA interaction: lifts on hover, deepens shadow, settles
-// back down on click. Icons inside should use `.cta-arrow` to nudge on hover.
 function AnimatedCTA({
   href, onClick, children, bg, fg, className = "", external = true, as, style = {},
 }: {
@@ -349,7 +325,6 @@ function AnimatedCTA({
   );
 }
 
-// Underline that draws in on hover instead of a static text-decoration.
 function UnderlineLink({
   href, children, color, className = "", external = true, style = {},
 }: { href: string; children: React.ReactNode; color: string; className?: string; external?: boolean; style?: React.CSSProperties }) {
@@ -370,8 +345,6 @@ function UnderlineLink({
   );
 }
 
-// Rests at a resting tilt angle, straightens + lifts on hover — the pinboard
-// physics used for Experience cards.
 function PinboardCard({
   angle, children, className = "", style = {},
 }: { angle: number; children: React.ReactNode; className?: string; style?: React.CSSProperties }) {
@@ -393,8 +366,6 @@ function PinboardCard({
   );
 }
 
-// Smooth height/opacity open-close using the grid-template-rows trick, so no
-// JS measurement of scrollHeight is needed. Used by the skill folders.
 function FolderReveal({ open, children }: { open: boolean; children: React.ReactNode }) {
   return (
     <div style={{ display: "grid", gridTemplateRows: open ? "1fr" : "0fr", transition: `grid-template-rows ${MOTION.slow} ${MOTION.ease}` }}>
@@ -407,18 +378,27 @@ function FolderReveal({ open, children }: { open: boolean; children: React.React
 
 // ─── Shared bits ────────────────────────────────────────────────────────────
 
-function Card({ children, p, className = "", style = {} }: { children: React.ReactNode; p: Pal; className?: string; style?: React.CSSProperties }) {
+// Full-bleed website section: spans the whole viewport width, at least one
+// screen tall, with content centred in the shared container. Alternating
+// white / cream backgrounds separate sections without any card chrome.
+function Section({ id, p, tone = "white", children }: { id?: string; p: Pal; tone?: "white" | "cream"; children: React.ReactNode }) {
   return (
-    <div
-      className={`rounded-[2rem] shadow-[0_30px_80px_-20px_rgba(51,44,34,0.18)] transition-colors duration-300 ${className}`}
-      style={{ background: p.card, color: p.cardFg, border: `1px solid ${p.border}`, ...style }}
+    <section
+      id={id}
+      className="w-full flex items-center"
+      style={{
+        background: tone === "cream" ? CREAM : "#FFFFFF",
+        color: p.cardFg,
+        minHeight: `calc(100vh - ${NAV_H}px)`,
+        scrollMarginTop: NAV_H,
+      }}
     >
-      {children}
-    </div>
+      <div className={`${CONTAINER} py-20 lg:py-28`}>{children}</div>
+    </section>
   );
 }
 
-function Pill({ children, p, tone = "muted" }: { children: React.ReactNode; p: Pal; tone?: "muted" | "dark" | "card" | "accent" }) {
+function Pill({ children, p, tone = "muted", className = "" }: { children: React.ReactNode; p: Pal; tone?: "muted" | "dark" | "card" | "accent"; className?: string }) {
   const styles: Record<string, React.CSSProperties> = {
     muted: { background: `${p.cardFg}0f`, color: p.muted },
     dark: { background: p.dark, color: p.darkFg },
@@ -427,7 +407,7 @@ function Pill({ children, p, tone = "muted" }: { children: React.ReactNode; p: P
   };
   return (
     <span
-      className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[10px] tracking-widest uppercase"
+      className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-[10px] tracking-widest uppercase ${className}`}
       style={{ fontFamily: MONO, ...styles[tone] }}
     >
       {children}
@@ -435,17 +415,18 @@ function Pill({ children, p, tone = "muted" }: { children: React.ReactNode; p: P
   );
 }
 
-function SectionHeader({ p, label, title, sub }: { p: Pal; label: string; title: React.ReactNode; sub?: string }) {
+// The small capsule label above each title has been removed. `label` is still
+// accepted (and ignored) so existing call sites don't need to change.
+function SectionHeader({ p, title, sub }: { p: Pal; label?: string; title: React.ReactNode; sub?: string }) {
   return (
     <div className="mb-10">
-      <Pill p={p}>{label}</Pill>
-      <h2 className="text-4xl lg:text-5xl font-bold mt-4 mb-3 leading-tight tracking-tight">{title}</h2>
+      <h2 className="text-4xl lg:text-5xl font-bold mb-3 leading-tight tracking-tight">{title}</h2>
       {sub && <p style={{ color: p.muted }} className="text-base leading-relaxed max-w-xl">{sub}</p>}
     </div>
   );
 }
 
-// ─── Professional-mode switch: small, sits just left of the LinkedIn button ─
+// ─── Professional-mode switch ───────────────────────────────────────────────
 function ModeSwitch({ mode, setMode, p, dark = false }: { mode: Mode; setMode: (m: Mode) => void; p: Pal; dark?: boolean }) {
   const isPro = mode === "pro";
   const iconColor = dark ? "#FFFFFF" : p.cardFg;
@@ -527,6 +508,8 @@ function StatCounter({ value, label, p }: { value: string; label: string; p: Pal
 }
 
 // ─── Flipping "currently focusing on" line ─────────────────────────────────
+// Label and word share the same 12px size and are vertically centred on one
+// line, so they sit on a common baseline.
 function FocusFlip({ words, p }: { words: string[]; p: Pal }) {
   const [idx, setIdx] = useState(0);
   const [phase, setPhase] = useState<"visible" | "exit" | "enter">("visible");
@@ -556,12 +539,20 @@ function FocusFlip({ words, p }: { words: string[]; p: Pal }) {
       : { opacity: 1, transform: "translateY(0)", transition: `opacity 420ms ${MOTION.ease}, transform 420ms ${MOTION.ease}` };
 
   return (
-    <div className="mt-6 mb-8">
-      <div className="flex items-baseline gap-2 flex-nowrap">
-        <span style={{ fontFamily: MONO, color: p.muted }} className="text-[12px] tracking-wider uppercase font-medium flex-shrink-0">Currently focusing on</span>
-        <span className="relative inline-block overflow-hidden flex-shrink-0" style={{ width: 210, height: 24 }}>
+    <div className="mt-5 mb-6">
+      <div className="flex items-center gap-2 flex-nowrap">
+        <span
+          style={{ fontFamily: MONO, color: p.muted }}
+          className="text-[12px] leading-none tracking-wider uppercase font-medium flex-shrink-0"
+        >
+          Currently focusing on
+        </span>
+        <span
+          className="relative inline-block overflow-hidden flex-shrink-0"
+          style={{ width: 210, height: 18 }}
+        >
           <span
-            className="absolute left-0 bottom-0 font-bold text-base whitespace-nowrap leading-none"
+            className="absolute inset-0 flex items-center font-bold text-[12px] whitespace-nowrap leading-none"
             style={{ color: p.cardFg, ...(reduced ? {} : wordStyle) }}
           >
             {words[idx]}
@@ -572,50 +563,191 @@ function FocusFlip({ words, p }: { words: string[]; p: Pal }) {
   );
 }
 
-// ─── Binder: every education entry shown at once, ring-bound ──────────────
+// ─── Landing: ID card on a lanyard + "This is my PORTFOLIO" ────────────────
+const STRAP_H = 170; // lanyard length above the card (px)
+const BARCODE = [2, 1, 3, 1, 2, 1, 1, 3, 2, 1, 2, 3, 1, 2];
+
+function IdField({ label, value, p }: { label: string; value: string; p: Pal }) {
+  return (
+    <div className="flex items-baseline gap-2 pb-1" style={{ borderBottom: `1.5px dotted ${p.cardFg}55` }}>
+      <span className="text-[8px] uppercase tracking-widest flex-shrink-0 w-[54px]" style={{ fontFamily: MONO, color: p.muted }}>
+        {label}
+      </span>
+      <span className="text-[10.5px] font-bold leading-tight" style={{ color: p.cardFg }}>{value}</span>
+    </div>
+  );
+}
+
+function IdCard({ p, photo }: { p: Pal; photo: string }) {
+  return (
+    <div
+      className="flex flex-col items-center"
+      style={{
+        animation: "lanyardSwing 5.5s ease-in-out infinite alternate",
+        transformOrigin: "top center",
+        backfaceVisibility: "hidden",
+        willChange: "transform",
+      }}
+    >
+      {/* strap */}
+      <div
+        className="w-[34px] relative"
+        style={{
+          height: STRAP_H - 46,
+          background: "linear-gradient(90deg, #E3DFD7 0%, #F7F4EE 50%, #DDD8CF 100%)",
+          borderLeft: `1px solid ${p.border}`,
+          borderRight: `1px solid ${p.border}`,
+        }}
+      >
+        <div className="absolute inset-y-0 left-[5px] w-px" style={{ background: `${p.cardFg}1f` }} />
+        <div className="absolute inset-y-0 right-[5px] w-px" style={{ background: `${p.cardFg}1f` }} />
+      </div>
+      {/* clasp */}
+      <svg width="34" height="46" viewBox="0 0 34 46" aria-hidden>
+        <path d="M10 0h14v14l-3 4h-8l-3-4z" fill="#D5D1C8" stroke="#8F8979" strokeWidth="1.2" />
+        <rect x="12" y="18" width="10" height="14" rx="3" fill="#EAE6DE" stroke="#8F8979" strokeWidth="1.2" />
+        <circle cx="17" cy="38" r="6" fill="none" stroke="#8F8979" strokeWidth="2.5" />
+      </svg>
+
+      {/* clear holder */}
+      <div
+        className="relative rounded-[18px] p-[10px] w-[262px] sm:w-[282px] -mt-1"
+        style={{
+          background: "linear-gradient(145deg, rgba(255,255,255,0.95), rgba(236,232,224,0.85))",
+          border: `1px solid ${p.border}`,
+          boxShadow: "0 28px 50px -18px rgba(51,44,34,0.45), inset 0 0 0 1px rgba(255,255,255,0.8)",
+        }}
+      >
+        <div className="absolute top-[7px] left-1/2 -translate-x-1/2 w-12 h-1.5 rounded-full" style={{ background: `${p.cardFg}22` }} />
+
+        <div className="rounded-xl pt-5 px-4 pb-4 mt-1" style={{ background: "#FBF8F2", border: `1px solid ${p.border}` }}>
+          {/* heading + barcode */}
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <p className="font-black text-[28px] leading-[0.9] tracking-tight" style={{ color: p.cardFg }}>Product</p>
+              <p className="text-[9px] uppercase tracking-[0.32em] mt-1 font-bold" style={{ color: p.cardFg, fontFamily: MONO }}>tech &amp; design</p>
+            </div>
+            <div className="flex items-end gap-[1.5px] h-7 mt-0.5" aria-hidden>
+              {BARCODE.map((w, i) => (
+                <span key={i} style={{ width: w, height: i % 3 === 0 ? "100%" : "78%", background: p.cardFg, opacity: 0.8 }} />
+              ))}
+            </div>
+          </div>
+
+          {/* photo — larger box, no wash-out overlay, GPU-layer hints keep it crisp while the card swings */}
+          <div
+            className="relative mt-3 mx-auto w-[140px] h-[164px] rounded-md overflow-hidden"
+            style={{ border: `1px solid ${p.cardFg}26`, background: "#EEEDEB" }}
+          >
+            <img
+              src={photo}
+              alt="Swetha Adaikkammai"
+              className="w-full h-full object-cover"
+              decoding="async"
+              style={{
+                objectPosition: "50% 60%",
+                filter: "grayscale(1) contrast(1.02)",
+                imageRendering: "auto",
+                transform: "translateZ(0)",
+                backfaceVisibility: "hidden",
+              }}
+            />
+          </div>
+
+          {/* details */}
+          <div className="mt-4 space-y-2">
+            <IdField p={p} label="Name" value="Swetha Adaikkammai" />
+            <IdField p={p} label="D.O.B" value="29/06/2005" />
+            <IdField p={p} label="Course" value="M.Tech Integrated Software Engineering" />
+            <IdField p={p} label="Institute" value="VIT Vellore" />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function IntroBanner({ p, photo, enter }: { p: Pal; photo: string; enter: (delayMs: number, y?: number) => React.CSSProperties }) {
+  const s = p.cardFg;
+  return (
+    <div
+      className="relative overflow-hidden w-full flex justify-center items-start pb-16"
+      style={{ background: p.card, minHeight: `calc(100vh - ${NAV_H}px)`, ...enter(150, 18) }}
+    >
+      <style>{`
+        @keyframes lanyardSwing { from { transform: rotate(-1.4deg); } to { transform: rotate(1.4deg); } }
+      `}</style>
+
+      {/* grid texture */}
+      <div className="absolute inset-0 opacity-[0.05]" style={{
+        backgroundImage: `linear-gradient(${s} 1px, transparent 1px), linear-gradient(90deg, ${s} 1px, transparent 1px)`,
+        backgroundSize: "28px 28px",
+      }} />
+
+      {/* "This is my" · ID card · PORTFOLIO */}
+      <div className="relative w-full max-w-[1500px] mx-auto px-6 grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] items-stretch gap-6 lg:gap-10">
+        {/* left */}
+        <div
+          className="order-2 lg:order-1 flex flex-row lg:flex-col justify-center lg:items-end gap-3 lg:gap-0 font-black tracking-[-0.045em] leading-[0.9] lg:text-right"
+          style={{
+            color: s,
+            fontSize: "clamp(34px, 4.2vw, 68px)",
+            paddingTop: 0,
+            ...enter(550, 18),
+          }}
+        >
+          <div className="hidden lg:block" style={{ height: STRAP_H }} aria-hidden />
+          <div className="flex flex-row lg:flex-col lg:flex-1 lg:justify-center gap-3 lg:gap-0 lg:items-end">
+            <span>This</span><span>is</span><span>my</span>
+          </div>
+        </div>
+
+        {/* card */}
+        <div className="order-1 lg:order-2 flex justify-center" style={enter(350, -24)}>
+          <IdCard p={p} photo={photo} />
+        </div>
+
+        {/* right */}
+        <div className="order-3 flex flex-col leading-[0.84]" style={enter(700, 22)}>
+          <div className="hidden lg:block" style={{ height: STRAP_H }} aria-hidden />
+          <div className="flex flex-col lg:flex-1 justify-center items-center lg:items-start">
+            {["PORT", "FO", "LIO"].map((line) => (
+              <div key={line} className="font-black tracking-[-0.045em]" style={{ color: s, fontSize: "clamp(56px, 8vw, 128px)" }}>
+                {line}
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Education: every entry shown at once ─────────────────────────────────
 function Binder({ p }: { p: Pal }) {
   const [openRow, setOpenRow] = useState<number | null>(null);
   return (
-    <section id="education">
-      <Card p={p} className="p-8 lg:p-12">
-        <Reveal>
-          <SectionHeader
-            p={p}
-            label="Education"
-            title={<><GraduationCap className="inline mr-2 mb-1 opacity-30" size={32} />Education</>}
-            sub="Academic excellence in software engineering, with focus on data analytics, business systems, and strategic thinking."
-          />
-        </Reveal>
+    <Section id="education" p={p} tone="white">
+      <Reveal>
+        <SectionHeader
+          p={p}
+          title={<><GraduationCap className="inline mr-2 mb-1 opacity-30" size={32} />Education</>}
+          sub="Academic excellence in software engineering, with focus on data analytics, business systems, and strategic thinking."
+        />
+      </Reveal>
 
-        {/* Binder shell */}
-        <Reveal delay={120}>
-        <div className="rounded-2xl overflow-hidden flex" style={{ border: `1px solid ${p.border}`, background: `${p.cardFg}03` }}>
-          {/* Ring spine */}
-          <div className="hidden sm:flex flex-shrink-0 w-9 flex-col items-center justify-around py-8" style={{ background: `${p.cardFg}06`, borderRight: `1px solid ${p.border}` }}>
-            {[0, 1, 2, 3, 4, 5].map((i) => (
-              <div key={i} className="w-4 h-4 rounded-full border-2" style={{ borderColor: p.border, background: p.card }} />
-            ))}
-          </div>
-
-          {/* All three schools, stacked as open pages */}
-          <div className="flex-1 flex flex-col divide-y" style={{ borderColor: p.border }}>
-            {EDUCATION.map((edu, i) => {
-              const isOpen = openRow === i;
-              return (
+      <Reveal delay={120}>
+        <div className="flex flex-col divide-y" style={{ borderTop: `1px solid ${p.border}`, borderBottom: `1px solid ${p.border}`, borderColor: p.border }}>
+          {EDUCATION.map((edu, i) => {
+            const isOpen = openRow === i;
+            return (
               <Reveal key={edu.id} delay={i * 110} y={16}>
                 <button
                   onClick={() => setOpenRow(isOpen ? null : i)}
-                  className="w-full text-left p-7 group focus:outline-none"
-                  style={{
-                    background: "transparent",
-                    transform: "translateY(0)",
-                    transition: `background ${MOTION.normal} ${MOTION.ease}, box-shadow ${MOTION.normal} ${MOTION.ease}`,
-                  }}
-                  onMouseEnter={(e) => { e.currentTarget.style.transform = "translateY(-2px)"; e.currentTarget.style.boxShadow = "0 10px 24px -12px rgba(51,44,34,0.25)"; }}
-                  onMouseLeave={(e) => { e.currentTarget.style.transform = "translateY(0)"; e.currentTarget.style.boxShadow = "none"; }}
+                  className="w-full text-left py-8 group focus:outline-none"
+                  style={{ background: "transparent" }}
                 >
                   <div className="flex items-start gap-6 flex-wrap sm:flex-nowrap">
-                    {/* Folder tab label */}
                     <div className="flex-shrink-0 w-16 h-14 relative">
                       <div
                         className="absolute top-0 left-0 w-8 h-2.5 rounded-t-md"
@@ -629,7 +761,7 @@ function Binder({ p }: { p: Pal }) {
                       <div className="flex items-start justify-between gap-4 flex-wrap">
                         <div>
                           <span style={{ fontFamily: MONO, color: p.muted }} className="text-[10px] tracking-widest uppercase">{String(i + 1).padStart(2, "0")}</span>
-                          <h3 className="font-bold text-lg leading-tight mt-0.5">{edu.institution}</h3>
+                          <h3 className="font-bold text-xl leading-tight mt-0.5">{edu.institution}</h3>
                           <p style={{ color: p.muted }} className="text-sm mt-0.5">{edu.degree}</p>
                         </div>
                         <div className="flex items-center gap-2 flex-shrink-0">
@@ -649,67 +781,53 @@ function Binder({ p }: { p: Pal }) {
                   </div>
                 </button>
               </Reveal>
-            );})}
-          </div>
+            );
+          })}
         </div>
-        </Reveal>
-      </Card>
-    </section>
+      </Reveal>
+    </Section>
   );
 }
 
-// ─── Work: a pastel pinboard of roles ──────────────────────────────────────
+// ─── Work: pinned role notes ───────────────────────────────────────────────
 function WorkExperience({ p }: { p: Pal }) {
-  const board = "linear-gradient(135deg, #F6EEF2 0%, #F1E9EE 100%)";
   return (
-    <section id="workexperience">
-      <Card p={p} className="p-8 lg:p-12">
-        <Reveal>
-          <SectionHeader
-            p={p}
-            label="Experience"
-            title={<><Briefcase className="inline mr-2 mb-1 opacity-30" size={32} />Work Experience</>}
-            sub="Real-world experience translating business needs into data-driven solutions and strategic recommendations."
-          />
-        </Reveal>
-        <div className="rounded-2xl p-6 sm:p-10 relative overflow-hidden" style={{ background: board }}>
-          {/* soft grid texture */}
-          <div className="absolute inset-0 opacity-[0.05]" style={{
-            backgroundImage: `linear-gradient(${p.cardFg} 1px, transparent 1px), linear-gradient(90deg, ${p.cardFg} 1px, transparent 1px)`,
-            backgroundSize: "26px 26px",
-          }} />
-
-          <div className="relative grid grid-cols-1 sm:grid-cols-2 gap-8">
-            {WORK_EXPERIENCE.map((e, i) => {
-              const cardColor = p.folder[i % p.folder.length];
-              const angle = i % 2 === 0 ? -1.1 : 1.1;
-              return (
-                <Reveal key={e.id} delay={140 + i * 130} y={20}>
-                  <PinboardCard angle={angle} className="relative rounded-[1.75rem] p-7" style={{ background: cardColor, color: p.cardFg }}>
-                    {/* pin */}
-                    <span
-                      className="absolute -top-2.5 left-1/2 -translate-x-1/2 w-4 h-4 rounded-full shadow-md group-hover:-translate-y-0.5"
-                      style={{ background: "#D79A9A", transition: `transform ${MOTION.normal} ${MOTION.ease}` }}
-                    />
-                    <div className="flex items-center justify-between mb-4">
-                      <span className="text-3xl font-black opacity-25" style={{ fontFamily: MONO }}>{String(i + 1).padStart(2, "0")}</span>
-                      <span style={{ fontFamily: MONO }} className="text-[10px] tracking-widest uppercase opacity-60">{e.year}</span>
-                    </div>
-                    <h3 className="font-bold text-xl leading-tight">{e.title}</h3>
-                    <span className="inline-block text-[10px] tracking-widest uppercase mt-3 px-3 py-1.5 rounded-full" style={{ fontFamily: MONO, background: p.dark, color: cardColor }}>{e.tag}</span>
-                    <p style={{ fontFamily: MONO }} className="text-xs mt-4 opacity-70">{e.tech}</p>
-                    <p className="text-sm mt-3 leading-relaxed opacity-80">{e.description}</p>
-                    <UnderlineLink href={e.link} color={p.cardFg} style={{ fontFamily: MONO }} className="text-xs font-bold uppercase tracking-wide mt-5">
-                      <Award size={12} /> View Certificate
-                    </UnderlineLink>
-                  </PinboardCard>
-                </Reveal>
-              );
-            })}
-          </div>
-        </div>
-      </Card>
-    </section>
+    <Section id="workexperience" p={p} tone="cream">
+      <Reveal>
+        <SectionHeader
+          p={p}
+          title={<><Briefcase className="inline mr-2 mb-1 opacity-30" size={32} />Work Experience</>}
+          sub="Real-world experience translating business needs into data-driven solutions and strategic recommendations."
+        />
+      </Reveal>
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
+        {WORK_EXPERIENCE.map((e, i) => {
+          const cardColor = p.folder[i % p.folder.length];
+          const angle = i % 2 === 0 ? -1.1 : 1.1;
+          return (
+            <Reveal key={e.id} delay={140 + i * 130} y={20}>
+              <PinboardCard angle={angle} className="relative rounded-[1.75rem] p-7 h-full" style={{ background: cardColor, color: p.cardFg }}>
+                <span
+                  className="absolute -top-2.5 left-1/2 -translate-x-1/2 w-4 h-4 rounded-full shadow-md group-hover:-translate-y-0.5"
+                  style={{ background: "#D79A9A", transition: `transform ${MOTION.normal} ${MOTION.ease}` }}
+                />
+                <div className="flex items-center justify-between mb-4">
+                  <span className="text-3xl font-black opacity-25" style={{ fontFamily: MONO }}>{String(i + 1).padStart(2, "0")}</span>
+                  <span style={{ fontFamily: MONO }} className="text-[10px] tracking-widest uppercase opacity-60">{e.year}</span>
+                </div>
+                <h3 className="font-bold text-xl leading-tight">{e.title}</h3>
+                <span className="inline-block text-[10px] tracking-widest uppercase mt-3 px-3 py-1.5 rounded-full" style={{ fontFamily: MONO, background: p.dark, color: cardColor }}>{e.tag}</span>
+                <p style={{ fontFamily: MONO }} className="text-xs mt-4 opacity-70">{e.tech}</p>
+                <p className="text-sm mt-3 leading-relaxed opacity-80">{e.description}</p>
+                <UnderlineLink href={e.link} color={p.cardFg} style={{ fontFamily: MONO }} className="text-xs font-bold uppercase tracking-wide mt-5">
+                  <Award size={12} /> View Certificate
+                </UnderlineLink>
+              </PinboardCard>
+            </Reveal>
+          );
+        })}
+      </div>
+    </Section>
   );
 }
 
@@ -718,99 +836,93 @@ function SkillFolders({ p }: { p: Pal }) {
   const [open, setOpen] = useState<number | null>(null);
   const [hover, setHover] = useState<number | null>(null);
   return (
-    <section id="skills">
-      <Card p={p} className="p-8 lg:p-12">
-        <Reveal>
-          <SectionHeader
-            p={p}
-            label="Skills"
-            title={<><Layers className="inline mr-2 mb-1 opacity-30" size={32} />Skill Set</>}
-            sub="Business analysis, data analytics, and visualization tools. Power BI, Python, SQL, and strategic frameworks."
-          />
-        </Reveal>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
-          {SKILLS.map((cat, i) => {
-            const isOpen = open === i;
-            const isHover = hover === i;
-            const fColor = p.folder[i % p.folder.length];
-            return (
-              <Reveal key={cat.id} delay={i * 70} y={18} style={{ gridColumn: isOpen ? "span 2" : undefined }} className="flex flex-col">
-                <button
-                  onClick={() => setOpen(isOpen ? null : i)}
-                  onMouseEnter={() => setHover(i)}
-                  onMouseLeave={() => setHover(null)}
-                  className="text-left focus:outline-none"
-                  style={{
-                    transformOrigin: "bottom center",
-                    transform: isHover ? "translateY(-4px) rotate(1deg)" : "translateY(0) rotate(0deg)",
-                    transition: `transform ${MOTION.normal} ${MOTION.ease}`,
-                  }}
-                >
-                  <div className="relative">
-                    <div
-                      className="w-2/5 h-3 rounded-t-md"
-                      style={{ background: `${fColor}aa`, transform: isHover ? "translateY(-2px)" : "translateY(0)", transition: `transform ${MOTION.normal} ${MOTION.ease}` }}
-                    />
-                    <div
-                      className="relative rounded-b-md rounded-tr-md p-4 min-h-[104px] flex flex-col justify-between"
-                      style={{
-                        background: `${fColor}55`,
-                        boxShadow: isOpen ? `0 12px 30px ${fColor}66` : isHover ? `0 10px 22px ${fColor}44` : "0 2px 10px rgba(51,44,34,0.10)",
-                        transition: `box-shadow ${MOTION.normal} ${MOTION.ease}`,
-                      }}
-                    >
-                      <span className="absolute top-2 right-3 text-3xl font-black opacity-15" style={{ fontFamily: MONO }}>{String(i + 1).padStart(2, "0")}</span>
-                      {!isOpen && (
-                        <div className="flex flex-wrap gap-1 mb-2">
-                          {cat.skills.slice(0, 3).map((s, si) => (
-                            <span
-                              key={s}
-                              className="w-8 h-5 rounded-sm opacity-40"
-                              style={{ background: p.cardFg, transform: isHover ? `translateY(${-1 - si}px)` : "translateY(0)", transition: `transform ${MOTION.normal} ${MOTION.ease}` }}
-                            />
-                          ))}
-                        </div>
-                      )}
-                      <div className="flex items-end justify-between gap-2">
-                        <span className="font-bold text-sm leading-tight">{cat.category}</span>
-                        <span className="text-lg transition-transform" style={{ transform: isOpen ? "rotate(180deg)" : "rotate(0)", transitionDuration: MOTION.normal, transitionTimingFunction: MOTION.ease }}>▾</span>
+    <Section id="skills" p={p} tone="white">
+      <Reveal>
+        <SectionHeader
+          p={p}
+          title={<><Layers className="inline mr-2 mb-1 opacity-30" size={32} />Skill Set</>}
+          sub="Business analysis, data analytics, and visualization tools. Power BI, Python, SQL, and strategic frameworks."
+        />
+      </Reveal>
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-5">
+        {SKILLS.map((cat, i) => {
+          const isOpen = open === i;
+          const isHover = hover === i;
+          const fColor = p.folder[i % p.folder.length];
+          return (
+            <Reveal key={cat.id} delay={i * 70} y={18} style={{ gridColumn: isOpen ? "span 2" : undefined }} className="flex flex-col">
+              <button
+                onClick={() => setOpen(isOpen ? null : i)}
+                onMouseEnter={() => setHover(i)}
+                onMouseLeave={() => setHover(null)}
+                className="text-left focus:outline-none"
+                style={{
+                  transformOrigin: "bottom center",
+                  transform: isHover ? "translateY(-4px) rotate(1deg)" : "translateY(0) rotate(0deg)",
+                  transition: `transform ${MOTION.normal} ${MOTION.ease}`,
+                }}
+              >
+                <div className="relative">
+                  <div
+                    className="w-2/5 h-3 rounded-t-md"
+                    style={{ background: `${fColor}aa`, transform: isHover ? "translateY(-2px)" : "translateY(0)", transition: `transform ${MOTION.normal} ${MOTION.ease}` }}
+                  />
+                  <div
+                    className="relative rounded-b-md rounded-tr-md p-4 min-h-[104px] flex flex-col justify-between"
+                    style={{
+                      background: `${fColor}55`,
+                      boxShadow: isOpen ? `0 12px 30px ${fColor}66` : isHover ? `0 10px 22px ${fColor}44` : "0 2px 10px rgba(51,44,34,0.10)",
+                      transition: `box-shadow ${MOTION.normal} ${MOTION.ease}`,
+                    }}
+                  >
+                    <span className="absolute top-2 right-3 text-3xl font-black opacity-15" style={{ fontFamily: MONO }}>{String(i + 1).padStart(2, "0")}</span>
+                    {!isOpen && (
+                      <div className="flex flex-wrap gap-1 mb-2">
+                        {cat.skills.slice(0, 3).map((s, si) => (
+                          <span
+                            key={s}
+                            className="w-8 h-5 rounded-sm opacity-40"
+                            style={{ background: p.cardFg, transform: isHover ? `translateY(${-1 - si}px)` : "translateY(0)", transition: `transform ${MOTION.normal} ${MOTION.ease}` }}
+                          />
+                        ))}
                       </div>
+                    )}
+                    <div className="flex items-end justify-between gap-2">
+                      <span className="font-bold text-sm leading-tight">{cat.category}</span>
+                      <span className="text-lg transition-transform" style={{ transform: isOpen ? "rotate(180deg)" : "rotate(0)", transitionDuration: MOTION.normal, transitionTimingFunction: MOTION.ease }}>▾</span>
                     </div>
                   </div>
-                </button>
-                <FolderReveal open={isOpen}>
-                  <div className="mt-2 p-4 rounded-b-md rounded-tr-md" style={{ background: `${p.cardFg}06`, border: `1px solid ${p.border}` }}>
-                    <div className="flex flex-wrap gap-2">
-                      {cat.skills.map((item, si) => (
-                        <span
-                          key={item}
-                          className="px-3 py-1.5 text-xs font-semibold uppercase rounded-full"
-                          style={{
-                            fontFamily: MONO, background: `${fColor}33`, border: `1px solid ${fColor}`, color: p.cardFg,
-                            opacity: isOpen ? 1 : 0,
-                            transform: isOpen ? "translateY(0)" : "translateY(6px)",
-                            transition: `opacity ${MOTION.normal} ${MOTION.ease} ${isOpen ? 140 + si * 30 : 0}ms, transform ${MOTION.normal} ${MOTION.ease} ${isOpen ? 140 + si * 30 : 0}ms`,
-                          }}
-                        >
-                          {item}
-                        </span>
-                      ))}
-                    </div>
+                </div>
+              </button>
+              <FolderReveal open={isOpen}>
+                <div className="mt-2 p-4 rounded-b-md rounded-tr-md" style={{ background: `${p.cardFg}06`, border: `1px solid ${p.border}` }}>
+                  <div className="flex flex-wrap gap-2">
+                    {cat.skills.map((item, si) => (
+                      <span
+                        key={item}
+                        className="px-3 py-1.5 text-xs font-semibold uppercase rounded-full"
+                        style={{
+                          fontFamily: MONO, background: `${fColor}33`, border: `1px solid ${fColor}`, color: p.cardFg,
+                          opacity: isOpen ? 1 : 0,
+                          transform: isOpen ? "translateY(0)" : "translateY(6px)",
+                          transition: `opacity ${MOTION.normal} ${MOTION.ease} ${isOpen ? 140 + si * 30 : 0}ms, transform ${MOTION.normal} ${MOTION.ease} ${isOpen ? 140 + si * 30 : 0}ms`,
+                        }}
+                      >
+                        {item}
+                      </span>
+                    ))}
                   </div>
-                </FolderReveal>
-              </Reveal>
-            );
-          })}
-        </div>
-      </Card>
-    </section>
+                </div>
+              </FolderReveal>
+            </Reveal>
+          );
+        })}
+      </div>
+    </Section>
   );
 }
 
-// ─── Project carousel — the site's hero interaction ────────────────────────
-// Every project card stays mounted and is positioned purely from its offset
-// to the active index, so switching slides is a genuine CSS transform
-// transition rather than a content swap.
+// ─── Project carousel ──────────────────────────────────────────────────────
 function shortestOffset(index: number, cur: number, n: number) {
   let off = index - cur;
   if (off > n / 2) off -= n;
@@ -828,7 +940,6 @@ function ProjectCarousel({ p }: { p: Pal }) {
   const proj = PROJECTS[cur];
   const cardColor = PROJECT_COLORS[cur % PROJECT_COLORS.length];
 
-  // Section-scoped keyboard nav — only listens while the carousel is in view.
   const stageRef = useRef<HTMLDivElement>(null);
   const [stageInView, setStageInView] = useState(false);
   useEffect(() => {
@@ -849,7 +960,6 @@ function ProjectCarousel({ p }: { p: Pal }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stageInView, cur]);
 
-  // Drag / swipe.
   const [dragging, setDragging] = useState(false);
   const [dragX, setDragX] = useState(0);
   const dragStart = useRef(0);
@@ -871,128 +981,122 @@ function ProjectCarousel({ p }: { p: Pal }) {
     setDragX(0);
   };
 
-  // Subtle cursor tilt on the active card only.
   const { ref: tiltRef, pos: tiltPos } = useContainerPointer<HTMLDivElement>(reduced || dragging);
 
   return (
-    <section id="projects">
-      <Card p={p} className="p-8 lg:p-12">
-        <Reveal>
-          <SectionHeader
-            p={p}
-            label="Projects"
-            title={<><Code2 className="inline mr-2 mb-1 opacity-30" size={32} />Projects</>}
-            sub="Data-driven projects spanning business analytics, predictive modeling, and strategic optimization. Drag, swipe, or use the arrow keys."
-          />
-        </Reveal>
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.2fr] gap-12 items-center">
-          <div
-            ref={stageRef}
-            className="relative flex items-center justify-center h-[320px] select-none"
-            style={{ cursor: dragging ? "grabbing" : "grab", touchAction: "pan-y" }}
-            onPointerDown={onPointerDown}
-            onPointerMove={onPointerMove}
-            onPointerUp={endDrag}
-            onPointerCancel={endDrag}
-          >
-            {PROJECTS.map((proj_, i) => {
-              const offset = shortestOffset(i, cur, n);
-              if (Math.abs(offset) > 2) return null;
-              const isActive = offset === 0;
-              const color = PROJECT_COLORS[i % PROJECT_COLORS.length];
-              let x = 0, rotDeg = 0, scale = 0.7, opacity = 0, z = 0, yOff = 30;
-              if (offset === 0) { x = 0; rotDeg = reduced ? 0 : tiltPos.x * 6; scale = 1; opacity = 1; z = 5; yOff = 0; }
-              else if (offset === -1) { x = -38; rotDeg = -8; scale = 0.85; opacity = 1; z = 2; yOff = 20; }
-              else if (offset === 1) { x = 38; rotDeg = 8; scale = 0.85; opacity = 1; z = 2; yOff = 20; }
-              else if (offset === -2) { x = -68; rotDeg = -15; scale = 0.72; opacity = 0; z = 1; yOff = 28; }
-              else { x = 68; rotDeg = 15; scale = 0.72; opacity = 0; z = 1; yOff = 28; }
-              const dragPx = isActive ? dragX : dragX * 0.12;
-              const transform = `translate(-50%, -50%) translate(${x}%, ${yOff}px) translateX(${dragPx}px) rotate(${rotDeg}deg) scale(${scale})`;
-              const isSlot = Math.abs(offset) === 1;
+    <Section id="projects" p={p} tone="cream">
+      <Reveal>
+        <SectionHeader
+          p={p}
+          title={<><Code2 className="inline mr-2 mb-1 opacity-30" size={32} />Projects</>}
+          sub="Data-driven projects spanning business analytics, predictive modeling, and strategic optimization. Drag, swipe, or use the arrow keys."
+        />
+      </Reveal>
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.2fr] gap-12 items-center">
+        <div
+          ref={stageRef}
+          className="relative flex items-center justify-center h-[320px] select-none"
+          style={{ cursor: dragging ? "grabbing" : "grab", touchAction: "pan-y" }}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={endDrag}
+          onPointerCancel={endDrag}
+        >
+          {PROJECTS.map((proj_, i) => {
+            const offset = shortestOffset(i, cur, n);
+            if (Math.abs(offset) > 2) return null;
+            const isActive = offset === 0;
+            const color = PROJECT_COLORS[i % PROJECT_COLORS.length];
+            let x = 0, rotDeg = 0, scale = 0.7, opacity = 0, z = 0, yOff = 30;
+            if (offset === 0) { x = 0; rotDeg = reduced ? 0 : tiltPos.x * 6; scale = 1; opacity = 1; z = 5; yOff = 0; }
+            else if (offset === -1) { x = -38; rotDeg = -8; scale = 0.85; opacity = 1; z = 2; yOff = 20; }
+            else if (offset === 1) { x = 38; rotDeg = 8; scale = 0.85; opacity = 1; z = 2; yOff = 20; }
+            else if (offset === -2) { x = -68; rotDeg = -15; scale = 0.72; opacity = 0; z = 1; yOff = 28; }
+            else { x = 68; rotDeg = 15; scale = 0.72; opacity = 0; z = 1; yOff = 28; }
+            const dragPx = isActive ? dragX : dragX * 0.12;
+            const transform = `translate(-50%, -50%) translate(${x}%, ${yOff}px) translateX(${dragPx}px) rotate(${rotDeg}deg) scale(${scale})`;
+            const isSlot = Math.abs(offset) === 1;
 
-              return (
-                <div
-                  key={proj_.id}
-                  ref={isActive ? tiltRef : undefined}
-                  onClick={() => { if (!isActive && Math.abs(offset) === 1) goTo(i); }}
-                  className="absolute left-1/2 top-1/2 rounded-xl overflow-hidden"
-                  style={{
-                    width: isActive ? 235 : 210,
-                    height: isActive ? 280 : 250,
-                    transform,
-                    opacity,
-                    zIndex: z,
-                    pointerEvents: Math.abs(offset) <= 1 ? "auto" : "none",
-                    cursor: isSlot ? "pointer" : dragging ? "grabbing" : "grab",
-                    transition: dragging
-                      ? "none"
-                      : `transform ${MOTION.slow} ${MOTION.ease}, opacity ${MOTION.slow} ${MOTION.ease}`,
-                    background: isActive ? `linear-gradient(135deg, ${color}dd 0%, ${color}99 100%)` : `${color}55`,
-                    border: `1px solid ${isActive ? color : p.border}`,
-                    boxShadow: isActive ? "0 30px 60px -18px rgba(51,44,34,0.45)" : "none",
-                  }}
-                >
-                  {isActive ? (
-                    <div className="flex flex-col h-full">
-                      <div className="flex items-end gap-0.5 px-5 pt-5 h-14">
-                        {[12, 20, 8, 28, 16, 24, 10, 20, 14, 18, 8, 22].map((h, hi) => (
-                          <div key={hi} className="flex-1 rounded-sm opacity-30" style={{ height: h, background: p.cardFg }} />
-                        ))}
-                      </div>
-                      <div className="flex-1 p-5 flex flex-col justify-end gap-2">
-                        <span className="text-xs uppercase tracking-widest opacity-70" style={{ fontFamily: MONO, color: p.cardFg }}>{proj_.tag.split(" ·")[0]}</span>
-                        <p className="font-bold leading-tight text-lg" style={{ color: p.cardFg }}>{proj_.title}</p>
-                        <span className="text-xs opacity-60" style={{ fontFamily: MONO, color: p.cardFg }}>{proj_.year}</span>
-                      </div>
-                      <div className="mx-5 mb-3 h-1 rounded-full opacity-30" style={{ background: p.cardFg }}>
-                        <div className="h-full rounded-full opacity-70" style={{ width: `${((cur + 1) / n) * 100}%`, background: p.cardFg, transition: `width ${MOTION.slow} ${MOTION.ease}` }} />
-                      </div>
+            return (
+              <div
+                key={proj_.id}
+                ref={isActive ? tiltRef : undefined}
+                onClick={() => { if (!isActive && Math.abs(offset) === 1) goTo(i); }}
+                className="absolute left-1/2 top-1/2 rounded-xl overflow-hidden"
+                style={{
+                  width: isActive ? 235 : 210,
+                  height: isActive ? 280 : 250,
+                  transform,
+                  opacity,
+                  zIndex: z,
+                  pointerEvents: Math.abs(offset) <= 1 ? "auto" : "none",
+                  cursor: isSlot ? "pointer" : dragging ? "grabbing" : "grab",
+                  transition: dragging
+                    ? "none"
+                    : `transform ${MOTION.slow} ${MOTION.ease}, opacity ${MOTION.slow} ${MOTION.ease}`,
+                  background: isActive ? `linear-gradient(135deg, ${color}dd 0%, ${color}99 100%)` : `${color}55`,
+                  border: `1px solid ${isActive ? color : p.border}`,
+                  boxShadow: isActive ? "0 30px 60px -18px rgba(51,44,34,0.45)" : "none",
+                }}
+              >
+                {isActive ? (
+                  <div className="flex flex-col h-full">
+                    <div className="flex items-end gap-0.5 px-5 pt-5 h-14">
+                      {[12, 20, 8, 28, 16, 24, 10, 20, 14, 18, 8, 22].map((h, hi) => (
+                        <div key={hi} className="flex-1 rounded-sm opacity-30" style={{ height: h, background: p.cardFg }} />
+                      ))}
                     </div>
-                  ) : (
-                    <div className="p-5 flex flex-col gap-2">
-                      <span className="text-[10px] opacity-70 uppercase tracking-widest" style={{ fontFamily: MONO }}>{proj_.tag.split(" ·")[0]}</span>
-                      <span className="font-bold leading-tight text-sm">{proj_.title}</span>
+                    <div className="flex-1 p-5 flex flex-col justify-end gap-2">
+                      <span className="text-xs uppercase tracking-widest opacity-70" style={{ fontFamily: MONO, color: p.cardFg }}>{proj_.tag.split(" ·")[0]}</span>
+                      <p className="font-bold leading-tight text-lg" style={{ color: p.cardFg }}>{proj_.title}</p>
+                      <span className="text-xs opacity-60" style={{ fontFamily: MONO, color: p.cardFg }}>{proj_.year}</span>
                     </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="flex flex-col gap-5">
-            <div className="flex items-center gap-3 flex-wrap">
-              <span className="text-xs px-2.5 py-1 rounded-full uppercase tracking-widest" style={{ fontFamily: MONO, background: `${cardColor}44`, color: p.cardFg }}>{proj.tag}</span>
-              <span style={{ fontFamily: MONO, color: p.muted }} className="text-xs">{proj.year}</span>
-            </div>
-            <h3 className="font-bold leading-tight text-2xl lg:text-3xl">{proj.title}</h3>
-            <p style={{ color: p.muted, fontFamily: MONO }} className="text-xs">{proj.tech}</p>
-            <p style={{ color: p.muted }} className="text-sm leading-relaxed">{proj.description}</p>
-            <AnimatedCTA href={proj.link} bg={cardColor} fg={p.cardFg} className="text-xs tracking-widest uppercase mt-1 w-fit" style={{ fontFamily: MONO, padding: "6px 12px" } as React.CSSProperties}>
-              <Github size={12} /> View Code
-            </AnimatedCTA>
-            <div className="flex items-center gap-4 pt-3" style={{ borderTop: `1px solid ${p.border}` }}>
-              <button onClick={prevProj} className="p-2 rounded-full transition-transform hover:-translate-y-0.5 hover:opacity-70" style={{ border: `1px solid ${p.border}`, transitionDuration: MOTION.fast }}><ArrowLeft size={14} /></button>
-              <span style={{ fontFamily: MONO, color: p.muted }} className="text-xs">{cur + 1} / {n}</span>
-              <button onClick={nextProj} className="p-2 rounded-full transition-transform hover:-translate-y-0.5 hover:opacity-70" style={{ border: `1px solid ${p.border}`, transitionDuration: MOTION.fast }}><ArrowRight size={14} /></button>
-              <div className="flex gap-1.5 ml-2">
-                {PROJECTS.map((_, i) => (
-                  <button
-                    key={i} onClick={() => goTo(i)} className="rounded-full"
-                    style={{ width: i === cur ? 16 : 6, height: 6, background: i === cur ? p.accent : p.border, transition: `all ${MOTION.normal} ${MOTION.ease}` }}
-                  />
-                ))}
+                    <div className="mx-5 mb-3 h-1 rounded-full opacity-30" style={{ background: p.cardFg }}>
+                      <div className="h-full rounded-full opacity-70" style={{ width: `${((cur + 1) / n) * 100}%`, background: p.cardFg, transition: `width ${MOTION.slow} ${MOTION.ease}` }} />
+                    </div>
+                  </div>
+                ) : (
+                  <div className="p-5 flex flex-col gap-2">
+                    <span className="text-[10px] opacity-70 uppercase tracking-widest" style={{ fontFamily: MONO }}>{proj_.tag.split(" ·")[0]}</span>
+                    <span className="font-bold leading-tight text-sm">{proj_.title}</span>
+                  </div>
+                )}
               </div>
+            );
+          })}
+        </div>
+
+        <div className="flex flex-col gap-5">
+          <div className="flex items-center gap-3 flex-wrap">
+            <span className="text-xs px-2.5 py-1 rounded-full uppercase tracking-widest" style={{ fontFamily: MONO, background: `${cardColor}44`, color: p.cardFg }}>{proj.tag}</span>
+            <span style={{ fontFamily: MONO, color: p.muted }} className="text-xs">{proj.year}</span>
+          </div>
+          <h3 className="font-bold leading-tight text-2xl lg:text-3xl">{proj.title}</h3>
+          <p style={{ color: p.muted, fontFamily: MONO }} className="text-xs">{proj.tech}</p>
+          <p style={{ color: p.muted }} className="text-sm leading-relaxed">{proj.description}</p>
+          <AnimatedCTA href={proj.link} bg={cardColor} fg={p.cardFg} className="text-xs tracking-widest uppercase mt-1 w-fit" style={{ fontFamily: MONO, padding: "6px 12px" } as React.CSSProperties}>
+            <Github size={12} /> View Code
+          </AnimatedCTA>
+          <div className="flex items-center gap-4 pt-3" style={{ borderTop: `1px solid ${p.border}` }}>
+            <button onClick={prevProj} className="p-2 rounded-full transition-transform hover:-translate-y-0.5 hover:opacity-70" style={{ border: `1px solid ${p.border}`, transitionDuration: MOTION.fast }}><ArrowLeft size={14} /></button>
+            <span style={{ fontFamily: MONO, color: p.muted }} className="text-xs">{cur + 1} / {n}</span>
+            <button onClick={nextProj} className="p-2 rounded-full transition-transform hover:-translate-y-0.5 hover:opacity-70" style={{ border: `1px solid ${p.border}`, transitionDuration: MOTION.fast }}><ArrowRight size={14} /></button>
+            <div className="flex gap-1.5 ml-2">
+              {PROJECTS.map((_, i) => (
+                <button
+                  key={i} onClick={() => goTo(i)} className="rounded-full"
+                  style={{ width: i === cur ? 16 : 6, height: 6, background: i === cur ? p.accent : p.border, transition: `all ${MOTION.normal} ${MOTION.ease}` }}
+                />
+              ))}
             </div>
           </div>
         </div>
-      </Card>
-    </section>
+      </div>
+    </Section>
   );
 }
 
 // ─── Achievements & Certificates: checkerboard editorial grid ─────────────
-// Shows every achievement at once (media + text cell each), generalized to
-// any count — no longer hardcoded to exactly 4, so nothing gets dropped.
 function AchievementsGrid({ p }: { p: Pal }) {
   const [hoverMedia, setHoverMedia] = useState<number | null>(null);
   const [hoverText, setHoverText] = useState<number | null>(null);
@@ -1009,10 +1113,6 @@ function AchievementsGrid({ p }: { p: Pal }) {
           style={{ background: item.image ? p.card : `${fColor}${isHover ? "88" : "66"}`, border: `1px solid ${p.border}`, transition: `background ${MOTION.normal} ${MOTION.ease}` }}
         >
           {item.image ? (
-            // Real photo/scan of the award or certificate. object-contain
-            // (not object-cover) so both portrait and landscape certificates
-            // show in full — letterboxed rather than cropped — regardless
-            // of their original orientation/aspect ratio.
             <img
               src={item.image}
               alt={item.title}
@@ -1020,8 +1120,6 @@ function AchievementsGrid({ p }: { p: Pal }) {
               style={{ transform: isHover ? "scale(1.04)" : "scale(1)", transition: `transform ${MOTION.slow} ${MOTION.ease}`, boxShadow: "0 6px 18px rgba(51,44,34,0.12)" }}
             />
           ) : (
-            // Placeholder — swap in a real image via the `image` field on
-            // this achievement's data entry.
             <div
               className="absolute inset-3 rounded-xl flex flex-col items-center justify-center gap-2"
               style={{ border: `2px dashed ${p.cardFg}33` }}
@@ -1070,10 +1168,6 @@ function AchievementsGrid({ p }: { p: Pal }) {
     );
   };
 
-  // Build the checkerboard for however many achievements there are: even
-  // items go media-first, odd items go text-first — same alternating rhythm
-  // as before, just driven by a loop instead of 4 hardcoded variables so a
-  // 5th (or 6th, 7th...) entry is never silently dropped.
   const cells = ACHIEVEMENTS.flatMap((item, i) => {
     const media = MediaCell(item, i, i * 110);
     const text = TextCell(item, i * 110 + 90);
@@ -1081,102 +1175,20 @@ function AchievementsGrid({ p }: { p: Pal }) {
   });
 
   return (
-    <section id="achievements">
-      <Card p={p} className="p-8 lg:p-12">
-        <Reveal>
-          <SectionHeader
-            p={p}
-            label="Recognition"
-            title={<><Award className="inline mr-2 mb-1 opacity-30" size={32} />Achievements &amp; Certificates</>}
-            sub="Moments that were recognized along the way — awards, ranks, and certificates earned through the work itself."
-          />
-        </Reveal>
-        <div className="rounded-2xl overflow-hidden grid grid-cols-2 lg:grid-cols-4" style={{ border: `1px solid ${p.border}` }}>
-          {cells}
-        </div>
-      </Card>
-    </section>
+    <Section id="achievements" p={p} tone="cream">
+      <Reveal>
+        <SectionHeader
+          p={p}
+          title={<><Award className="inline mr-2 mb-1 opacity-30" size={32} />Achievements &amp; Certificates</>}
+          sub="Moments that were recognized along the way — awards, ranks, and certificates earned through the work itself."
+        />
+      </Reveal>
+      <div className="overflow-hidden grid grid-cols-2 lg:grid-cols-4" style={{ border: `1px solid ${p.border}` }}>
+        {cells}
+      </div>
+    </Section>
   );
 }
-
-// ─── Doodles: small silhouette line-art figures for Playground ────────────
-function DoodleFigure({ children }: { children: React.ReactNode }) {
-  return (
-    <svg viewBox="0 0 160 130" className="w-full h-28" xmlns="http://www.w3.org/2000/svg">
-      {children}
-    </svg>
-  );
-}
-function HabitDoodle({ accent, ink, paper }: { accent: string; ink: string; paper: string }) {
-  return (
-    <DoodleFigure>
-      <ellipse cx="46" cy="100" rx="26" ry="8" fill={ink} opacity="0.08" />
-      <path d="M30 100 Q30 62 50 58 Q70 62 70 100 Z" fill={ink} />
-      <circle cx="50" cy="42" r="15" fill={ink} />
-      <circle cx="45" cy="40" r="2.2" fill={paper} />
-      <circle cx="55" cy="40" r="2.2" fill={paper} />
-      <path d="M44 72 Q30 78 26 92" stroke={ink} strokeWidth="5" fill="none" strokeLinecap="round" />
-      <rect x="10" y="78" width="24" height="30" rx="3" fill={paper} stroke={ink} strokeWidth="2.5" />
-      <rect x="17" y="74" width="10" height="6" rx="2" fill={ink} />
-      <path d="M15 88 l4 4 l7 -8" stroke={accent} strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      <line x1="15" y1="99" x2="29" y2="99" stroke={ink} strokeWidth="2" strokeLinecap="round" />
-      <path d="M118 60 Q108 74 118 88 Q130 84 128 68 Q126 76 120 74 Q124 64 118 60 Z" fill={accent} />
-    </DoodleFigure>
-  );
-}
-function QuoteDoodle({ accent, ink, paper }: { accent: string; ink: string; paper: string }) {
-  return (
-    <DoodleFigure>
-      <ellipse cx="52" cy="106" rx="28" ry="7" fill={ink} opacity="0.08" />
-      <path d="M36 106 Q34 66 56 62 Q78 66 74 106 Z" fill={ink} />
-      <circle cx="56" cy="46" r="16" fill={ink} />
-      <circle cx="50" cy="44" r="2.2" fill={paper} />
-      <circle cx="61" cy="44" r="2.2" fill={paper} />
-      <path d="M50 76 Q88 60 108 40" stroke={ink} strokeWidth="5" fill="none" strokeLinecap="round" />
-      <path d="M92 18 h44 a8 8 0 0 1 8 8 v16 a8 8 0 0 1 -8 8 h-20 l-10 10 v-10 h-14 a8 8 0 0 1 -8 -8 v-16 a8 8 0 0 1 8 -8 Z" fill={paper} stroke={ink} strokeWidth="2.5" />
-      <text x="100" y="40" fontSize="22" fill={accent} fontFamily="Georgia, serif">"</text>
-    </DoodleFigure>
-  );
-}
-function PaletteDoodle({ accent, ink, paper }: { accent: string; ink: string; paper: string }) {
-  return (
-    <DoodleFigure>
-      <ellipse cx="54" cy="106" rx="28" ry="7" fill={ink} opacity="0.08" />
-      <path d="M38 106 Q36 66 58 62 Q80 66 76 106 Z" fill={ink} />
-      <circle cx="58" cy="46" r="16" fill={ink} />
-      <circle cx="52" cy="44" r="2.2" fill={paper} />
-      <circle cx="63" cy="44" r="2.2" fill={paper} />
-      <path d="M42 74 Q26 70 20 56" stroke={ink} strokeWidth="5" fill="none" strokeLinecap="round" />
-      <path d="M90 34 a30 24 0 1 0 4 46 q-6 -2 -6 -8 a6 6 0 0 1 6 -6 h6 a14 14 0 0 0 14 -14 a30 24 0 0 0 -24 -18 Z" fill={paper} stroke={ink} strokeWidth="2.5" />
-      <circle cx="80" cy="44" r="4" fill={accent} />
-      <circle cx="96" cy="40" r="4" fill="#BFDCC3" />
-      <circle cx="108" cy="52" r="4" fill="#AFCFE0" />
-      <circle cx="84" cy="60" r="4" fill="#EFC4C4" />
-    </DoodleFigure>
-  );
-}
-function PixelDoodle({ accent, ink, paper }: { accent: string; ink: string; paper: string }) {
-  return (
-    <DoodleFigure>
-      <ellipse cx="48" cy="106" rx="27" ry="7" fill={ink} opacity="0.08" />
-      <path d="M32 106 Q30 66 52 62 Q74 66 70 106 Z" fill={ink} />
-      <circle cx="52" cy="46" r="16" fill={ink} />
-      <circle cx="46" cy="44" r="2.2" fill={paper} />
-      <circle cx="57" cy="44" r="2.2" fill={paper} />
-      <path d="M64 70 Q94 68 100 44" stroke={ink} strokeWidth="5" fill="none" strokeLinecap="round" />
-      <g>
-        {[0, 1, 2, 3].map((r) => [0, 1, 2, 3].map((c) => (
-          <rect key={`${r}-${c}`} x={90 + c * 12} y={22 + r * 12} width="10" height="10"
-            fill={(r + c) % 3 === 0 ? accent : (r + c) % 3 === 1 ? ink : paper}
-            stroke={ink} strokeWidth="1" />
-        )))}
-      </g>
-    </DoodleFigure>
-  );
-}
-const DOODLES: Record<number, (props: { accent: string; ink: string; paper: string }) => React.ReactNode> = {
-  1: HabitDoodle, 2: QuoteDoodle, 3: PaletteDoodle, 4: PixelDoodle,
-};
 
 // ─── App ────────────────────────────────────────────────────────────────────
 export default function App() {
@@ -1195,11 +1207,8 @@ export default function App() {
     { id: "volunteering", label: "Volunteering" },
     { id: "extracurriculars", label: "Extras" },
     { id: "achievements", label: "Achievements" },
-    { id: "playground", label: "Playground" },
   ];
 
-  // Cinematic-but-subtle page-load entrance: nav → hero frame → circles →
-  // title → hero content, staggered.
   const [loaded, setLoaded] = useState(false);
   useEffect(() => {
     const raf = requestAnimationFrame(() => setLoaded(true));
@@ -1213,12 +1222,10 @@ export default function App() {
       : `opacity 650ms ${MOTION.ease} ${delayMs}ms, transform 650ms ${MOTION.ease} ${delayMs}ms`,
   });
 
-  // Scroll-linked chrome.
   const scrollProgress = useScrollProgress();
   const scrolled = useScrolled(28);
   const activeSection = useActiveSection(nav.map((n) => n.id));
 
-  // Sliding active-section pill in the nav.
   const navRowRef = useRef<HTMLDivElement>(null);
   const navBtnRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const [pillRect, setPillRect] = useState<{ left: number; width: number } | null>(null);
@@ -1237,25 +1244,11 @@ export default function App() {
     return () => window.removeEventListener("resize", update);
   }, [activeSection]);
 
-  // Background gets an extremely slow drift tied to scroll — "living
-  // atmosphere," not an animated background.
-  const [bgShift, setBgShift] = useState(0);
-  useEffect(() => {
-    if (reducedMotion) return;
-    let raf = 0;
-    const onScroll = () => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => setBgShift(window.scrollY * 0.02));
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(raf); };
-  }, [reducedMotion]);
-
   return (
     <div
       className="min-h-screen relative"
       style={{
-        background: p.page, color: p.darkFg, fontFamily: FONT,
+        background: p.page, color: p.cardFg, fontFamily: FONT,
         filter: isPro ? "grayscale(1) contrast(1.05)" : "none",
         transition: "filter 0.45s ease",
       }}
@@ -1263,6 +1256,7 @@ export default function App() {
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&family=Caveat:wght@700&display=swap');
         ::-webkit-scrollbar{width:0}*{scrollbar-width:none}
+        html { scroll-behavior: smooth; }
         @keyframes fadeInOut {
           0% { opacity: 0; }
           50% { opacity: 1; }
@@ -1275,180 +1269,149 @@ export default function App() {
 
       <ScrollProgressBar p={p} progress={scrollProgress} />
 
-      {/* Backdrop — original dark, moody wash. Cards sit on top in pastel tones. */}
-      <div className="fixed inset-0 -z-10 overflow-hidden">
-        <div className="absolute inset-0" style={{
-          background: "radial-gradient(ellipse 80% 60% at 20% 0%, rgba(120,110,90,0.25), transparent 60%), radial-gradient(ellipse 70% 50% at 100% 100%, rgba(60,55,45,0.35), transparent 60%), linear-gradient(180deg, #1B1815 0%, #100E0B 100%)",
-          transform: `translateY(${bgShift}px)`,
-        }} />
-        <svg className="absolute inset-0 w-full h-full opacity-[0.06] mix-blend-overlay" xmlns="http://www.w3.org/2000/svg">
-          <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" /></filter>
-          <rect width="100%" height="100%" filter="url(#grain)" />
-        </svg>
-      </div>
-
-      {/* Nav */}
-      <nav className="sticky top-4 z-50" style={enter(0, -10)}>
-        <div className={CONTAINER}>
-          <div
-            className="w-full flex items-center justify-between gap-6 rounded-full backdrop-blur-md"
-            style={{
-              background: scrolled ? "rgba(0,0,0,0.5)" : "rgba(0,0,0,0.3)",
-              border: "1px solid rgba(255,255,255,0.1)",
-              padding: scrolled ? "6px 12px" : "8px 12px",
-              backdropFilter: scrolled ? "blur(18px)" : "blur(10px)",
-              boxShadow: scrolled ? "0 12px 34px rgba(0,0,0,0.45)" : "0 8px 30px rgba(0,0,0,0.35)",
-              transition: `background ${MOTION.normal} ${MOTION.ease}, padding ${MOTION.normal} ${MOTION.ease}, box-shadow ${MOTION.normal} ${MOTION.ease}`,
-            }}
-          >
-            <button onClick={() => scrollTo("intro")} className="pl-5 flex items-center">
-              <img src={logo} alt="Logo" className="h-7 w-auto scale-250" />
-            </button>
-            <div ref={navRowRef} className="hidden md:flex items-center gap-1 relative">
-              {pillRect && (
-                <div
-                  className="absolute top-0 bottom-0 rounded-full pointer-events-none"
-                  style={{ left: pillRect.left, width: pillRect.width, background: "rgba(255,255,255,0.12)", transition: `left ${MOTION.normal} ${MOTION.ease}, width ${MOTION.normal} ${MOTION.ease}` }}
-                />
-              )}
-              {nav.map((n) => (
-                <button
-                  key={n.id}
-                  ref={(el) => { navBtnRefs.current[n.id] = el; }}
-                  onClick={() => scrollTo(n.id)}
-                  className="relative text-sm px-3 py-1.5 rounded-full hover:-translate-y-px"
-                  style={{ color: activeSection === n.id ? "#fff" : "rgba(255,255,255,0.6)", transitionProperty: "color, transform", transitionDuration: MOTION.fast, transitionTimingFunction: MOTION.ease }}
-                >
-                  {n.label}
-                </button>
-              ))}
-            </div>
-            <div className="flex items-center gap-3 pr-1">
-              <ModeSwitch mode={mode} setMode={setMode} p={p} dark />
-              <AnimatedCTA href={about.linkedin} bg={p.card} fg={p.cardFg} className="text-xs px-4 py-2">
-                <Linkedin size={12} /> LinkedIn
-              </AnimatedCTA>
-            </div>
+      {/* Nav — full-width website bar */}
+      <nav
+        className="sticky top-0 z-50 w-full"
+        style={{
+          height: NAV_H,
+          background: scrolled ? "rgba(21,19,15,0.96)" : "rgba(21,19,15,0.9)",
+          backdropFilter: "blur(14px)",
+          borderBottom: "1px solid rgba(255,255,255,0.08)",
+          boxShadow: scrolled ? "0 8px 24px rgba(0,0,0,0.25)" : "none",
+          transition: `background ${MOTION.normal} ${MOTION.ease}, box-shadow ${MOTION.normal} ${MOTION.ease}`,
+          ...enter(0, -10),
+        }}
+      >
+        <div className={`${CONTAINER} h-full flex items-center justify-between gap-6`}>
+          <button onClick={() => scrollTo("intro")} className="flex items-center">
+            <img src={logo} alt="Logo" className="h-7 w-auto scale-250" />
+          </button>
+          <div ref={navRowRef} className="hidden md:flex items-center gap-1 relative">
+            {pillRect && (
+              <div
+                className="absolute top-0 bottom-0 rounded-full pointer-events-none"
+                style={{ left: pillRect.left, width: pillRect.width, background: "rgba(255,255,255,0.12)", transition: `left ${MOTION.normal} ${MOTION.ease}, width ${MOTION.normal} ${MOTION.ease}` }}
+              />
+            )}
+            {nav.map((n) => (
+              <button
+                key={n.id}
+                ref={(el) => { navBtnRefs.current[n.id] = el; }}
+                onClick={() => scrollTo(n.id)}
+                className="relative text-sm px-3 py-1.5 rounded-full hover:-translate-y-px"
+                style={{ color: activeSection === n.id ? "#fff" : "rgba(255,255,255,0.6)", transitionProperty: "color, transform", transitionDuration: MOTION.fast, transitionTimingFunction: MOTION.ease }}
+              >
+                {n.label}
+              </button>
+            ))}
+          </div>
+          <div className="flex items-center gap-3">
+            <ModeSwitch mode={mode} setMode={setMode} p={p} dark />
+            <AnimatedCTA href={about.linkedin} bg={p.card} fg={p.cardFg} className="text-xs px-4 py-2">
+              <Linkedin size={12} /> LinkedIn
+            </AnimatedCTA>
           </div>
         </div>
       </nav>
 
-      <div className={`${CONTAINER} py-8 space-y-5`}>
+      {/* Landing */}
+      <section id="intro" style={{ scrollMarginTop: NAV_H }}>
+        <IntroBanner p={p} photo={myPhoto} enter={enter} />
+      </section>
 
-        {/* Portfolio intro banner — minimal editorial title page: name, degree,
-            and year sit left of a bold divider; a big stacked wordmark
-            anchors the bottom-right, with generous whitespace above it. */}
-        <section id="intro">
-          <div
-            className="relative overflow-hidden rounded-[1.75rem] px-8 sm:px-16 lg:px-24 pt-20 pb-16 sm:pb-24 lg:pb-28 flex items-end justify-end min-h-[560px] lg:min-h-[760px] xl:min-h-[640px]"
-            style={{ background: p.card, border: `1px solid ${p.border}`, boxShadow: "0 24px 60px rgba(0,0,0,0.28)", ...enter(150, 18) }}
-          >
-            {/* faint grid-paper texture — quiet, not a decoration that competes with the type */}
-            <div className="absolute inset-0 opacity-[0.05]" style={{
-              backgroundImage: `linear-gradient(${p.cardFg} 1px, transparent 1px), linear-gradient(90deg, ${p.cardFg} 1px, transparent 1px)`,
-              backgroundSize: "28px 28px",
-            }} />
+      {/* About — fits one screen on desktop */}
+      <section
+        id="about"
+        className="w-full lg:h-[calc(100vh-56px)] lg:overflow-hidden"
+        style={{ background: CREAM, color: p.cardFg, minHeight: 560, scrollMarginTop: NAV_H }}
+      >
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_minmax(320px,36%)] h-full">
+          <div className="px-6 lg:px-14 py-12 lg:py-10 flex flex-col justify-center gap-10">
+            <Reveal>
+              <div>
+                <h1
+                  className="font-bold leading-[1.1] mb-4 tracking-tight max-w-3xl"
+                  style={{ fontSize: "clamp(30px, 3.8vw, 58px)" }}
+                >
+                  {about.headline}
+                </h1>
+                <p style={{ color: p.muted }} className="text-base lg:text-[17px] leading-relaxed max-w-2xl">
+                  {about.bio}
+                </p>
 
-            <div className="relative flex flex-col sm:flex-row items-start sm:items-center gap-8 sm:gap-12 lg:gap-16">
-              <div className="flex items-center gap-6 sm:gap-8" style={enter(400, 14)}>
-                <div className="text-left sm:text-right">
-                  <p className="font-bold text-base sm:text-lg tracking-tight" style={{ color: p.cardFg }}>{about.name}</p>
-                  <p style={{ color: p.muted }} className="text-xs sm:text-sm mt-2 leading-relaxed max-w-[200px] sm:ml-auto">
-                    Integrated Masters in Software Engineering, VIT Vellore
-                  </p>
-                  <p style={{ fontFamily: MONO, color: p.muted }} className="text-[10px] sm:text-xs mt-4 tracking-widest uppercase">2026</p>
+                <FocusFlip words={FOCUS_WORDS} p={p} />
+
+                <div className="flex flex-wrap gap-3">
+                  <AnimatedCTA href={about.resume} bg={p.accent} fg={p.accentFg} className="px-5 py-2.5 text-sm">
+                    <FileDown size={13} /> View Resume
+                  </AnimatedCTA>
+                  <AnimatedCTA href={about.linkedin} bg={p.dark} fg={p.darkFg} className="px-5 py-2.5 text-sm">
+                    View LinkedIn <ArrowRight size={14} className="transition-transform group-hover:translate-x-[3px]" style={{ transitionDuration: MOTION.fast }} />
+                  </AnimatedCTA>
+                  <AnimatedCTA href={`https://mail.google.com/mail/?view=cm&fs=1&to=${about.email}`} bg={`${p.cardFg}0f`} fg={p.cardFg} className="px-5 py-2.5 text-sm">
+                    <Mail size={13} /> Say Hello
+                  </AnimatedCTA>
                 </div>
-                <div className="hidden sm:block self-stretch w-[3px] rounded-full" style={{ background: p.cardFg }} />
               </div>
-
-              <div className="leading-[0.82]" style={enter(550, 22)}>
-                {["PORT", "FO", "LIO"].map((line) => (
-                  <div
-                    key={line}
-                    className="font-black tracking-tight"
-                    style={{ color: p.cardFg, fontSize: "clamp(60px, 10vw, 168px)" }}
-                  >
-                    {line}
-                  </div>
-                ))}
-              </div>
+            </Reveal>
+            <div className="grid grid-cols-3 gap-4 pt-6 max-w-xl" style={{ borderTop: `1px solid ${p.border}` }}>
+              <StatCounter value={about.stat1val} label={about.stat1label} p={p} />
+              <StatCounter value={about.stat2val} label={about.stat2label} p={p} />
+              <StatCounter value={about.stat3val} label={about.stat3label} p={p} />
             </div>
           </div>
-        </section>
 
-        {/* Hero */}
-        <section id="about" style={enter(750, 20)}>
-          <Card p={p} className="overflow-hidden">
-            <div className="grid grid-cols-1 lg:grid-cols-[1fr_400px] min-h-[480px]">
-              <div className="p-8 lg:p-12 flex flex-col justify-between">
-                <div>
-                  <Pill p={p}><Star size={8} className="mr-0.5" /> Personal Portfolio</Pill>
-                  <h1 className="text-4xl lg:text-5xl font-bold leading-tight mb-4 mt-6 tracking-tight">{about.headline}</h1>
-                  <p style={{ color: p.muted }} className="text-base leading-relaxed max-w-lg">{about.bio}</p>
-
-                  <FocusFlip words={FOCUS_WORDS} p={p} />
-
-                  <div className="flex flex-wrap gap-3">
-                    <AnimatedCTA href={about.linkedin} bg={p.dark} fg={p.darkFg} className="px-5 py-2.5 text-sm">
-                      View LinkedIn <ArrowRight size={14} className="transition-transform group-hover:translate-x-[3px]" style={{ transitionDuration: MOTION.fast }} />
-                    </AnimatedCTA>
-                    <AnimatedCTA href={`https://mail.google.com/mail/?view=cm&fs=1&to=${about.email}`} bg={`${p.cardFg}0f`} fg={p.cardFg} className="px-5 py-2.5 text-sm">
-                      <Mail size={13} /> Say Hello
-                    </AnimatedCTA>
-                    <AnimatedCTA href={about.resume} bg={p.accent} fg={p.accentFg} className="px-5 py-2.5 text-sm">
-                      <FileDown size={13} /> View Resume
-                    </AnimatedCTA>
-                  </div>
-                </div>
-                <div className="grid grid-cols-3 gap-4 mt-10 pt-8" style={{ borderTop: `1px solid ${p.border}` }}>
-                  <StatCounter value={about.stat1val} label={about.stat1label} p={p} />
-                  <StatCounter value={about.stat2val} label={about.stat2label} p={p} />
-                  <StatCounter value={about.stat3val} label={about.stat3label} p={p} />
-                </div>
-              </div>
-              <div className="hidden lg:block relative" style={{ background: "linear-gradient(135deg, #F0E4D8, #E4D6E8)" }}>
-                <img src={myPhoto} alt="Portfolio hero" className="w-full h-full object-cover opacity-90" />
-                <div className="absolute bottom-0 left-0 right-0 p-8" style={{ background: "linear-gradient(180deg, transparent, rgba(51,44,34,0.55))" }}>
-                  <p className="text-white font-bold text-xl leading-tight">{about.name}</p>
-                  <p className="text-white/75 text-sm mt-0.5">{about.role}</p>
-                  <div className="flex items-center gap-1.5 mt-1 text-white/65 text-xs"><MapPin size={10} /><span>{about.location}</span></div>
-                </div>
-              </div>
+          {/* Full-bleed photo panel: whole photo shown, blurred copy fills any spare space */}
+          <div className="hidden lg:block relative h-full overflow-hidden" style={{ background: "#E9DDD0" }}>
+            <img
+              src={myPhoto}
+              alt=""
+              aria-hidden
+              className="absolute inset-0 w-full h-full object-cover"
+              style={{ filter: "blur(28px)", transform: "scale(1.2)", opacity: 0.9 }}
+            />
+            <img
+              src={myPhoto}
+              alt={about.name}
+              className="absolute inset-0 w-full h-full object-contain"
+            />
+            <div className="absolute bottom-0 left-0 right-0 p-8" style={{ background: "linear-gradient(180deg, transparent, rgba(51,44,34,0.65))" }}>
+              <p className="text-white font-bold text-lg leading-tight">{about.name}</p>
+              <p className="text-white/75 text-xs mt-0.5 line-clamp-2">{about.role}</p>
+              <div className="flex items-center gap-1.5 mt-1 text-white/65 text-xs"><MapPin size={10} /><span>{about.location}</span></div>
             </div>
-          </Card>
-        </section>
+          </div>
+        </div>
+      </section>
 
-        <Binder p={p} />
-        <WorkExperience p={p} />
-        <SkillFolders p={p} />
-        <ProjectCarousel p={p} />
+      <Binder p={p} />
+      <WorkExperience p={p} />
+      <SkillFolders p={p} />
+      <ProjectCarousel p={p} />
 
-        {/* Volunteering + Extras — Minimalist numbered design */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <section id="volunteering">
-            <Card p={p} className="p-8 lg:p-12 h-full flex flex-col">
+      {/* Volunteering + Extras */}
+      <Section id="volunteering" p={p} tone="white">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24">
+          <div>
             <Reveal>
-              <SectionHeader p={p} label="Volunteering" title={<><Heart className="inline mr-2 mb-1 opacity-30" size={26} />Community Impact</>} sub="Using skills to drive social change and empower underprivileged communities." />
+              <SectionHeader p={p} title={<><Heart className="inline mr-2 mb-1 opacity-30" size={26} />Community Impact</>} sub="Using skills to drive social change and empower underprivileged communities." />
             </Reveal>
-            <div className="flex-1 space-y-8 mt-4">
+            <div className="space-y-8 mt-4">
               {VOLUNTEERING.map((vol, idx) => (
                 <Reveal key={vol.id} delay={idx * 130} y={18}>
                   <div className="relative pl-20 group">
-                    {/* Numbered circle */}
                     <div
                       className="absolute left-0 top-0 w-16 h-16 rounded-full flex items-center justify-center transition-transform group-hover:scale-105"
                       style={{ background: `${p.cardFg}08`, border: `2px solid ${p.border}`, transitionDuration: MOTION.normal, transitionTimingFunction: MOTION.ease }}
                     >
                       <span style={{ fontFamily: MONO, color: p.muted }} className="text-xl font-black">{String(idx + 1).padStart(2, "0")}</span>
                     </div>
-                    {/* Content */}
                     <div className="pt-1">
                       <h4 className="font-bold text-base leading-snug">{vol.org}</h4>
                       <p style={{ color: p.muted }} className="text-xs font-medium mt-1">{vol.role}</p>
                       <Pill p={p} tone="muted" className="mt-2">{vol.period}</Pill>
                       <p style={{ color: p.muted }} className="text-sm mt-3 leading-relaxed">{vol.description}</p>
                     </div>
-                    {/* Subtle line to next */}
                     {idx < VOLUNTEERING.length - 1 && (
                       <div className="absolute left-7 top-16 w-0.5 h-6 mt-2" style={{ background: `${p.border}` }} />
                     )}
@@ -1456,33 +1419,28 @@ export default function App() {
                 </Reveal>
               ))}
             </div>
-          </Card>
-        </section>
+          </div>
 
-        <section id="extracurriculars">
-          <Card p={p} className="p-8 lg:p-12 h-full flex flex-col">
+          <div id="extracurriculars" style={{ scrollMarginTop: NAV_H + 40 }}>
             <Reveal>
-              <SectionHeader p={p} label="Extracurriculars" title={<><Zap className="inline mr-2 mb-1 opacity-30" size={26} />Leadership & Strategy</>} sub="Driving growth, organizing initiatives, and managing teams across diverse communities." />
+              <SectionHeader p={p} title={<><Zap className="inline mr-2 mb-1 opacity-30" size={26} />Leadership & Strategy</>} sub="Driving growth, organizing initiatives, and managing teams across diverse communities." />
             </Reveal>
-            <div className="flex-1 space-y-8 mt-4">
+            <div className="space-y-8 mt-4">
               {EXTRAS.map((ext, idx) => (
                 <Reveal key={ext.id} delay={idx * 110} y={18}>
                   <div className="relative pl-20 group">
-                    {/* Numbered circle */}
                     <div
                       className="absolute left-0 top-0 w-16 h-16 rounded-full flex items-center justify-center transition-transform group-hover:scale-105"
                       style={{ background: `${p.cardFg}08`, border: `2px solid ${p.border}`, transitionDuration: MOTION.normal, transitionTimingFunction: MOTION.ease }}
                     >
                       <span style={{ fontFamily: MONO, color: p.muted }} className="text-xl font-black">{String(idx + 1).padStart(2, "0")}</span>
                     </div>
-                    {/* Content */}
                     <div className="pt-1">
                       <h4 className="font-bold text-base leading-snug">{ext.title}</h4>
                       <p style={{ color: p.muted }} className="text-xs font-medium mt-1">{ext.org}</p>
                       <Pill p={p} tone="muted" className="mt-2">{ext.period}</Pill>
                       <p style={{ color: p.muted }} className="text-sm mt-3 leading-relaxed">{ext.description}</p>
                     </div>
-                    {/* Subtle line to next */}
                     {idx < EXTRAS.length - 1 && (
                       <div className="absolute left-7 top-16 w-0.5 h-6 mt-2" style={{ background: `${p.border}` }} />
                     )}
@@ -1490,80 +1448,40 @@ export default function App() {
                 </Reveal>
               ))}
             </div>
-          </Card>
-        </section>
-      </div>
-
-        <AchievementsGrid p={p} />
-
-        {/* Playground — hand-drawn, storyboard-style */}
-        <section id="playground">
-          <Card p={p} className="p-8 lg:p-12">
-            <Reveal>
-              <SectionHeader p={p} label="Playground" title={<><Gamepad2 className="inline mr-2 mb-1 opacity-30" size={32} />Playground</>} sub="Side projects, experiments, and things I built because I was curious." />
-            </Reveal>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-              {PLAYGROUND.map((pg, idx) => {
-                const Doodle = DOODLES[pg.id];
-                const accent = p.folder[idx % p.folder.length];
-                return (
-                  <Reveal key={pg.id} delay={idx * 100} y={18}>
-                    <div
-                      className="relative flex flex-col items-center text-center px-5 py-6 group"
-                      style={{ borderRight: idx < PLAYGROUND.length - 1 ? `1px dashed ${p.border}` : "none", transform: "rotate(0deg) translateY(0)", transition: `transform ${MOTION.normal} ${MOTION.ease}` }}
-                      onMouseEnter={(e) => { e.currentTarget.style.transform = "rotate(-1.5deg) translateY(-3px)"; }}
-                      onMouseLeave={(e) => { e.currentTarget.style.transform = "rotate(0deg) translateY(0)"; }}
-                    >
-                      <span className="absolute top-3 left-4 text-[10px] tracking-widest uppercase" style={{ fontFamily: MONO, color: p.muted }}>{String(idx + 1).padStart(2, "0")}</span>
-                      <div
-                        className="w-full flex items-center justify-center mb-3 mt-4"
-                        style={{ transition: `transform ${MOTION.normal} ${MOTION.ease}` }}
-                      >
-                        <div className="w-full transition-transform group-hover:scale-[1.06]" style={{ transitionDuration: MOTION.normal, transitionTimingFunction: MOTION.ease }}>
-                          {Doodle ? <Doodle accent={accent} ink={p.cardFg} paper={p.card} /> : null}
-                        </div>
-                      </div>
-                      <Pill p={p} tone="muted">{pg.category}</Pill>
-                      <h3 className="font-bold text-sm mt-3 leading-tight">{pg.title}</h3>
-                      <p style={{ color: p.muted }} className="text-xs leading-relaxed mt-2">{pg.description}</p>
-                      <UnderlineLink href={pg.link} color={p.cardFg} className="mt-4 text-xs font-semibold">
-                        <ExternalLink size={10} /> View Experiment <ChevronRight size={10} className="transition-transform group-hover:translate-x-0.5" style={{ transitionDuration: MOTION.fast }} />
-                      </UnderlineLink>
-                    </div>
-                  </Reveal>
-                );
-              })}
-            </div>
-          </Card>
-        </section>
-
-        {/* Footer */}
-        <Card p={p} className="p-8 lg:p-12">
-          <Reveal>
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
-            <div>
-              <p className="font-bold text-2xl tracking-tight">{about.name}</p>
-              <p style={{ color: p.muted }} className="text-sm mt-0.5">{about.role} · {about.location}</p>
-            </div>
-            <div className="flex flex-wrap gap-3">
-              <AnimatedCTA href={about.resume} bg={p.accent} fg={p.accentFg} className="px-5 py-2.5 text-sm"><FileDown size={13} /> View Resume</AnimatedCTA>
-              <AnimatedCTA href={about.linkedin} bg={p.dark} fg={p.darkFg} className="px-5 py-2.5 text-sm"><Linkedin size={13} /> LinkedIn</AnimatedCTA>
-              <AnimatedCTA href={`mailto:${about.email}`} bg={`${p.cardFg}0f`} fg={p.cardFg} external={false} className="px-5 py-2.5 text-sm"><Mail size={13} /> Email Me</AnimatedCTA>
-              <AnimatedCTA href={`tel:${about.phone.replace(/\s+/g, "")}`} bg={`${p.cardFg}0f`} fg={p.cardFg} external={false} className="px-5 py-2.5 text-sm"><Phone size={13} /> Call Me</AnimatedCTA>
-              <AnimatedCTA href={`https://instagram.com/${about.instagram}`} bg={`${p.cardFg}0f`} fg={p.cardFg} className="px-5 py-2.5 text-sm"><Instagram size={13} /> Instagram</AnimatedCTA>
-            </div>
           </div>
+        </div>
+      </Section>
+
+      <AchievementsGrid p={p} />
+
+      {/* Footer */}
+      <footer className="w-full" style={{ background: p.dark, color: p.darkFg }}>
+        <div className={`${CONTAINER} py-16 lg:py-20`}>
+          <Reveal>
+            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+              <div>
+                <p className="font-bold text-3xl tracking-tight">{about.name}</p>
+                <p style={{ color: "rgba(251,247,239,0.6)" }} className="text-sm mt-1">{about.role} · {about.location}</p>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                <AnimatedCTA href={about.resume} bg={p.accent} fg={p.accentFg} className="px-5 py-2.5 text-sm"><FileDown size={13} /> View Resume</AnimatedCTA>
+                <AnimatedCTA href={about.linkedin} bg={p.card} fg={p.cardFg} className="px-5 py-2.5 text-sm"><Linkedin size={13} /> LinkedIn</AnimatedCTA>
+                <AnimatedCTA href={`mailto:${about.email}`} bg="rgba(255,255,255,0.1)" fg={p.darkFg} external={false} className="px-5 py-2.5 text-sm"><Mail size={13} /> Email Me</AnimatedCTA>
+                <AnimatedCTA href={`tel:${about.phone.replace(/\s+/g, "")}`} bg="rgba(255,255,255,0.1)" fg={p.darkFg} external={false} className="px-5 py-2.5 text-sm"><Phone size={13} /> Call Me</AnimatedCTA>
+                <AnimatedCTA href={`https://instagram.com/${about.instagram}`} bg="rgba(255,255,255,0.1)" fg={p.darkFg} className="px-5 py-2.5 text-sm"><Instagram size={13} /> Instagram</AnimatedCTA>
+              </div>
+            </div>
           </Reveal>
-          <div className="mt-8 pt-6 flex flex-col md:flex-row md:items-center justify-between gap-3" style={{ borderTop: `1px solid ${p.border}` }}>
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs" style={{ color: p.muted }}>
+          <div className="mt-10 pt-6 flex flex-col md:flex-row md:items-center justify-between gap-3" style={{ borderTop: "1px solid rgba(255,255,255,0.12)" }}>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs" style={{ color: "rgba(251,247,239,0.6)" }}>
               <span className="flex items-center gap-1.5"><Mail size={12} /> {about.email}</span>
               <span className="flex items-center gap-1.5"><Phone size={12} /> {about.phone}</span>
               <span className="flex items-center gap-1.5"><Instagram size={12} /> @{about.instagram}</span>
             </div>
-            <p style={{ fontFamily: MONO, color: p.muted }} className="text-[10px] tracking-widest uppercase">Portfolio 2026</p>
+            <p style={{ fontFamily: MONO, color: "rgba(251,247,239,0.6)" }} className="text-[10px] tracking-widest uppercase">Portfolio 2026</p>
           </div>
-        </Card>
-      </div>
+        </div>
+      </footer>
     </div>
   );
 }
